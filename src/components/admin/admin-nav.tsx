@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-const items = [{href:"/admin",label:"Overview"},{href:"/admin/products",label:"Products"},{href:"/admin/categories",label:"Categories"}];
+const items = [{href:"/admin",label:"Overview"},{href:"/admin/products",label:"Products"},{href:"/admin/categories",label:"Categories"},{href:"/admin/brands",label:"Brands"},{href:"/admin/media",label:"Media Library"}];
 export function AdminNav(){
  const path=usePathname(); const router=useRouter();
  async function signOut(){const supabase=createClient();await supabase.auth.signOut();router.replace("/admin/login");router.refresh();}

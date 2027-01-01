@@ -173,3 +173,13 @@ Keep the `site-media` bucket public-read as configured by the SQL, and never exp
 ### Validation status
 
 The source files and migration scripts have been reviewed, but this package has not been built against your local environment or connected to your Supabase project from this workspace. Run `npm install` and `npm run build` locally, then test login, create/edit/delete, RLS permissions and storefront visibility before using it in production. If TypeScript or runtime errors appear, share the exact terminal output so the next patch can target your installed Next.js/Supabase versions.
+
+## Admin Panel Phase 2 additions
+
+- `/admin/categories`: create, edit, delete, active/featured flags, sort order and category SEO fields.
+- `/admin/brands`: create, edit, delete and active visibility for brands.
+- `/admin/media`: recursive media library browser for the `site-media` bucket, upload, copy public URL and delete.
+- Product create/edit form now supports direct main-image upload to `site-media/products/` as well as entering an existing path or URL.
+- Category and brand image/logo uploads go to `site-media/categories/` and `site-media/brands/`.
+
+Uploads are performed with the signed-in Supabase browser client and depend on the `site-media` bucket and admin-only Storage policies created by the original schema. Supported upload size in these forms is 5 MB. Existing CI4 image paths remain valid after the media migration script uploads the same relative paths into `site-media`.
