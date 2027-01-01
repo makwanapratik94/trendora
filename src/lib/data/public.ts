@@ -13,7 +13,7 @@ export async function getPublicHomeData() {
   return { banners: banners.data ?? [], categories: categories.data ?? [], brands: brands.data ?? [], guides: guides.data ?? [], sales: sales.data ?? [] };
 }
 
-export async function getCatalogProducts(filters: { q?: string; category?: string; brand?: string; sort?: string }) {
+export async function getCatalogProducts(filters: { q?: string; category?: string; brand?: string; sort?: string; page?: number }) {
   const s = await createClient();
   let query = s.from("products").select("id,name,slug,short_description,main_image,current_price,original_price,discount_percentage,affiliate_url,category_id,brand_id,marketplace_id,marketplaces(name,currency_symbol)").eq("status", "published");
   if (filters.q?.trim()) query = query.ilike("name", `%${filters.q.trim().replace(/[%_,]/g, " ")}%`);
@@ -31,7 +31,9 @@ export async function getCatalogProducts(filters: { q?: string; category?: strin
   else if (filters.sort === "price_desc") query = query.order("current_price", { ascending: false });
   else if (filters.sort === "discount") query = query.order("discount_percentage", { ascending: false });
   else query = query.order("created_at", { ascending: false });
-  const { data } = await query.limit(60);
+  const page = Math.max(1, Math.min(10000, Number(filters.page) || 1));
+  const from = (page - 1) * 24;
+  const { data } = await query.range(from, from + 23);
   return (data ?? []) as any[];
 }
 

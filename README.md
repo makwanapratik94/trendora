@@ -236,3 +236,20 @@ Phase 5 connects the public-facing site to the existing Supabase catalog:
 Add `SUPABASE_SERVICE_ROLE_KEY` to `.env.local` on the server only to enable click inserts. Never prefix this key with `NEXT_PUBLIC_`, never expose it to browser code, and never commit it. Without this key, affiliate redirect still works but click analytics are not written. The endpoint resolves the destination from a published product row; it does not accept arbitrary redirect URLs from the visitor.
 
 No new SQL migration is required; Phase 5 uses the existing `affiliate_clicks`, `products`, `categories`, `brands`, `banners`, `sales`, `guides`, `product_images`, and `product_variations` tables.
+
+## Phase 6 — SEO, analytics and lead capture
+
+- Admin analytics: `/admin/analytics` reports all-time and 30-day outbound affiliate clicks, top products, marketplaces and visitor countries. Clicks are not orders or confirmed commissions.
+- Product catalog uses 24-item page slices with Previous / Next navigation and preserves current filters.
+- Added Organization and Product JSON-LD, Open Graph/Twitter defaults and dynamic product/category/brand/guide/sale sitemap entries.
+- Contact form posts to `/api/contact` and stores validated messages in `contact_messages`.
+- Newsletter form posts to `/api/newsletter`.
+
+### Phase 6 setup
+
+1. Run `supabase/migrations/0002_phase6_newsletter.sql` in the Supabase SQL Editor.
+2. Add `SUPABASE_SERVICE_ROLE_KEY` to the server environment (never prefix it with `NEXT_PUBLIC_`, and never commit it). Contact and newsletter server routes require it.
+3. Set `NEXT_PUBLIC_SITE_URL=https://affilionest.com` for canonical metadata and sitemap URLs.
+4. Deploy, then submit one test contact message and one test newsletter address. Verify both records in Supabase.
+
+The included forms have server-side field validation and a honeypot field. For production traffic, add a persistent rate limiter (e.g. Upstash Redis) and CAPTCHA/Turnstile before public launch; in-memory limits are not reliable on serverless deployments.

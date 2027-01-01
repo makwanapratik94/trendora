@@ -1,0 +1,3 @@
+import type {Metadata} from "next";import {NewsletterForm} from "@/components/public-forms";
+export const metadata:Metadata={title:"Newsletter",description:"Get occasional product discoveries and useful buying guides from Affilionest."};
+export default function NewsletterPage(){return <main className="mx-auto max-w-2xl px-5 py-20"><p className="text-xs font-bold uppercase tracking-[.18em] text-[#6c8474]">The good finds, occasionally</p><h1 className="mt-3 text-4xl font-semibold">Join the Affilionest newsletter</h1><p className="mt-4 text-[#68736d]">Receive curated product discoveries and buying guides. Unsubscribe any time.</p><div className="mt-8"><NewsletterForm/></div></main>}
