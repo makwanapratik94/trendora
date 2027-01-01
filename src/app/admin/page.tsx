@@ -1,17 +1,16 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
-import { requireAdmin } from "@/lib/auth/require-admin";
 import { createClient } from "@/lib/supabase/server";
-export const metadata = { title: "Admin Dashboard" };
-export default async function AdminPage() {
-  await requireAdmin();
-  const supabase = await createClient();
-  const [products, categories, contacts, clicks] = await Promise.all([
-    supabase.from("products").select("id", { count: "exact", head: true }),
-    supabase.from("categories").select("id", { count: "exact", head: true }),
-    supabase.from("contact_messages").select("id", { count: "exact", head: true }),
-    supabase.from("affiliate_clicks").select("id", { count: "exact", head: true }),
-  ]);
-  const stats = [{label:"Products",value:products.count??0},{label:"Categories",value:categories.count??0},{label:"Messages",value:contacts.count??0},{label:"Tracked clicks",value:clicks.count??0}];
-  return <main className="mx-auto min-h-[70vh] max-w-7xl px-5 py-12 md:px-8"><div className="flex flex-wrap items-end justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-[.18em] text-[#6c8474]">Control centre</p><h1 className="mt-2 text-4xl font-semibold tracking-[-.05em]">Dashboard</h1></div><Link href="/" className="rounded-full border border-[#d9e0d8] bg-white px-5 py-3 text-sm font-semibold">View storefront</Link></div><div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{stats.map(s=><div key={s.label} className="rounded-2xl border border-[#e7ebe6] bg-white p-6"><p className="text-sm text-[#68736d]">{s.label}</p><p className="mt-3 text-4xl font-semibold">{s.value}</p></div>)}</div><div className="mt-8 rounded-2xl border border-[#e7ebe6] bg-white p-6"><h2 className="text-lg font-semibold">Migration foundation</h2><p className="mt-2 text-sm leading-6 text-[#68736d]">Authentication and role checks are active. Implement each CRUD screen against the imported schema before switching production traffic.</p></div></main>;
+import { requireAdmin } from "@/lib/auth/require-admin";
+export const metadata={title:"Admin Dashboard | Affilionest"};
+export default async function AdminPage(){
+ await requireAdmin();
+ const supabase=await createClient();
+ const [products,categories,brands,contacts,clicks,recent]=await Promise.all([
+  supabase.from("products").select("id",{count:"exact",head:true}),supabase.from("categories").select("id",{count:"exact",head:true}),supabase.from("brands").select("id",{count:"exact",head:true}),supabase.from("contact_messages").select("id",{count:"exact",head:true}),supabase.from("affiliate_clicks").select("id",{count:"exact",head:true}),supabase.from("products").select("id,name,status,current_price,created_at").order("created_at",{ascending:false}).limit(6)
+ ]);
+ const stats=[{label:"Total products",value:products.count??0},{label:"Categories",value:categories.count??0},{label:"Brands",value:brands.count??0},{label:"Affiliate clicks",value:clicks.count??0}];
+ return <div><div className="flex flex-wrap items-end justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-[.18em] text-[#789080]">Control centre</p><h1 className="mt-2 text-4xl font-semibold tracking-[-.05em]">Dashboard</h1><p className="mt-2 text-sm text-[#68736d]">Your store at a glance.</p></div><Link href="/admin/products/new" className="rounded-full bg-[#173f32] px-5 py-3 text-sm font-semibold text-white">+ Add product</Link></div>
+ <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{stats.map(s=><div key={s.label} className="rounded-2xl border border-[#e7ebe6] bg-white p-5"><p className="text-sm text-[#68736d]">{s.label}</p><p className="mt-3 text-4xl font-semibold tracking-tight">{s.value.toLocaleString()}</p></div>)}</div>
+ <div className="mt-6 grid gap-5 xl:grid-cols-[1.5fr_1fr]"><div className="rounded-2xl border border-[#e7ebe6] bg-white p-5"><div className="flex items-center justify-between"><h2 className="text-lg font-semibold">Recently added products</h2><Link href="/admin/products" className="text-sm font-semibold text-[#315d49]">View all →</Link></div><div className="mt-4 divide-y divide-[#edf0eb]">{(recent.data??[]).map((p:any)=><div key={p.id} className="flex items-center justify-between gap-3 py-3"><div className="min-w-0"><p className="truncate text-sm font-semibold">{p.name}</p><p className="mt-1 text-xs text-[#68736d]">ID #{p.id} · ₹{Number(p.current_price).toLocaleString("en-IN")}</p></div><span className={`rounded-full px-3 py-1 text-xs font-semibold ${p.status==="published"?"bg-[#e9f5ec] text-[#28643b]":"bg-[#f2f2ef] text-[#69716b]"}`}>{p.status}</span></div>)}{!recent.data?.length&&<p className="py-8 text-sm text-[#68736d]">No products found yet. Import your catalog or add your first product.</p>}</div></div>
+ <div className="rounded-2xl border border-[#e7ebe6] bg-white p-5"><h2 className="text-lg font-semibold">Quick actions</h2><div className="mt-4 grid gap-3">{[{href:"/admin/products/new",title:"Create a product",desc:"Add details, pricing and affiliate link"},{href:"/admin/products",title:"Manage products",desc:"Edit, publish or remove products"},{href:"/admin/categories",title:"Manage categories",desc:"Organise the storefront catalog"}].map(a=><Link key={a.href} href={a.href} className="rounded-xl border border-[#edf0eb] p-4 hover:border-[#b7c7b9]"><p className="text-sm font-semibold">{a.title}</p><p className="mt-1 text-xs text-[#68736d]">{a.desc}</p></Link>)}</div><p className="mt-5 text-xs text-[#8a938d]">{contacts.count??0} contact messages received.</p></div></div></div>
 }

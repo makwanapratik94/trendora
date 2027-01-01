@@ -138,3 +138,38 @@ Also verify representative product details, affiliate URLs, variation rows, cate
 - [ ] Affiliate disclosure and legal pages
 - [ ] Click analytics (new feature; clicks are not confirmed sales)
 - [ ] Backup, monitoring, rate limits and rollback test
+
+## 8. Admin panel — current implementation
+
+The admin area now includes:
+
+- Supabase email/password sign-in at `/admin/login`, with an active `profiles.role = 'admin'` check.
+- Protected admin dashboard with product, category, brand, contact-message and affiliate-click counts, plus recent products.
+- Product listing at `/admin/products` with edit and delete actions.
+- Product create/edit forms at `/admin/products/new` and `/admin/products/[id]/edit`, including name, slug, SKU, descriptions, category, brand, marketplace, affiliate URL, pricing, featured/publish status and SEO fields.
+- Category overview at `/admin/categories`.
+- Admin navigation and sign-out.
+
+### First admin login
+
+If you have not already created the new Supabase Auth administrator, set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env.local`, then run:
+
+```bash
+npm run admin:create
+```
+
+Open `http://localhost:3000/admin/login` and sign in with those new credentials. Do not use the old CI4 admin password; the legacy password hashes were deliberately not migrated.
+
+### Media migration (still required)
+
+The product form currently accepts the existing relative image path or a full image URL. To make old product/category images resolve from the new site, migrate the CI4 upload folder:
+
+```bash
+npm run migrate:media -- "C:/path/to/ci4/writable/uploads"
+```
+
+Keep the `site-media` bucket public-read as configured by the SQL, and never expose the service-role key in browser code. A direct image picker/upload control is a separate follow-up; the current form stores the path/URL only.
+
+### Validation status
+
+The source files and migration scripts have been reviewed, but this package has not been built against your local environment or connected to your Supabase project from this workspace. Run `npm install` and `npm run build` locally, then test login, create/edit/delete, RLS permissions and storefront visibility before using it in production. If TypeScript or runtime errors appear, share the exact terminal output so the next patch can target your installed Next.js/Supabase versions.
