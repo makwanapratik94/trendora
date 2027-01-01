@@ -253,3 +253,26 @@ No new SQL migration is required; Phase 5 uses the existing `affiliate_clicks`, 
 4. Deploy, then submit one test contact message and one test newsletter address. Verify both records in Supabase.
 
 The included forms have server-side field validation and a honeypot field. For production traffic, add a persistent rate limiter (e.g. Upstash Redis) and CAPTCHA/Turnstile before public launch; in-memory limits are not reliable on serverless deployments.
+
+
+## Phase 7 — Amazon PA-API price synchronization
+
+1. Run `supabase/migrations/0003_phase7_price_history.sql` in the Supabase SQL Editor.
+2. Add the following **server-only** variables to `.env.local`:
+
+```env
+AMAZON_PAAPI_ACCESS_KEY=your_paapi_access_key
+AMAZON_PAAPI_SECRET_KEY=your_paapi_secret_key
+AMAZON_PARTNER_TAG=your_associates_tracking_id
+AMAZON_MARKETPLACE_ID=www.amazon.com
+AMAZON_PAAPI_HOST=webservices.amazon.com
+AMAZON_PAAPI_REGION=us-east-1
+```
+
+Set the host, region, marketplace ID and tracking tag to the exact values issued for your approved Associates marketplace. Do not assume US values for India or another country. Never prefix secrets with `NEXT_PUBLIC_`, commit them, or expose them in browser code.
+
+3. Save each Amazon ASIN in the product `sku` field (10 characters). Products must be `published`.
+4. Sign in as an admin and open `/admin/amazon-sync`, then choose **Start Amazon price sync**.
+5. Check the result and `product_price_history` table. The integration requests Amazon PA-API GetItems in batches of up to 10 ASINs and records returned prices.
+
+Important: Amazon PA-API access is conditional on Associates account eligibility and current Amazon policies. The app does not scrape Amazon pages. A sync updates prices only when Amazon returns an offer price; missing prices are not guessed. Price history is a record of observed API values, not a guarantee of continuous market history. Automatic scheduling is not enabled by default; configure a protected scheduler/cron after confirming your account's permitted request cadence. Test with a small set of ASINs first.

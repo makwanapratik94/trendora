@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-const items = [{href:"/admin",label:"Overview"},{href:"/admin/analytics",label:"Analytics"},{href:"/admin/newsletter",label:"Newsletter"},{href:"/admin/products",label:"Products"},{href:"/admin/categories",label:"Categories"},{href:"/admin/brands",label:"Brands"},{href:"/admin/marketplaces",label:"Marketplaces"},{href:"/admin/banners",label:"Banners"},{href:"/admin/products/import",label:"CSV Import"},{href:"/admin/sales",label:"Sales & Deals"},{href:"/admin/guides",label:"Guides & Articles"},{href:"/admin/contacts",label:"Contact Messages"},{href:"/admin/settings",label:"Website Settings"},{href:"/admin/media",label:"Media Library"}];
+const items = [{href:"/admin",label:"Overview"},{href:"/admin/analytics",label:"Analytics"},{href:"/admin/amazon-sync",label:"Amazon Price Sync"},{href:"/admin/newsletter",label:"Newsletter"},{href:"/admin/products",label:"Products"},{href:"/admin/categories",label:"Categories"},{href:"/admin/brands",label:"Brands"},{href:"/admin/marketplaces",label:"Marketplaces"},{href:"/admin/banners",label:"Banners"},{href:"/admin/products/import",label:"CSV Import"},{href:"/admin/sales",label:"Sales & Deals"},{href:"/admin/guides",label:"Guides & Articles"},{href:"/admin/contacts",label:"Contact Messages"},{href:"/admin/settings",label:"Website Settings"},{href:"/admin/media",label:"Media Library"}];
 export function AdminNav(){
  const path=usePathname(); const router=useRouter();
  async function signOut(){const supabase=createClient();await supabase.auth.signOut();router.replace("/admin/login");router.refresh();}
