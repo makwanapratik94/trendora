@@ -183,3 +183,26 @@ The source files and migration scripts have been reviewed, but this package has 
 - Category and brand image/logo uploads go to `site-media/categories/` and `site-media/brands/`.
 
 Uploads are performed with the signed-in Supabase browser client and depend on the `site-media` bucket and admin-only Storage policies created by the original schema. Supported upload size in these forms is 5 MB. Existing CI4 image paths remain valid after the media migration script uploads the same relative paths into `site-media`.
+
+## Phase 3 — commerce operations
+
+Phase 3 adds the following admin modules:
+
+- **Marketplaces** (`/admin/marketplaces`): create, edit, activate/deactivate and delete marketplace records, including country/currency metadata, logo URL, website URL and badge colour.
+- **Banners** (`/admin/banners`): manage promotional banner copy, image path/URL, CTA text/URL, display order and active state.
+- **Product variations**: edit an existing product to add, update or delete variations with independent SKU, pricing, discount, affiliate URL, image path, default and active settings. When a new product is saved, the form opens its edit page so variations can be added.
+- **CSV product import** (`/admin/products/import`): bulk insert product rows using existing category, brand and marketplace names or slugs.
+
+### CSV format
+
+Use a UTF-8 comma-separated file with this header row:
+
+```csv
+name,slug,sku,category,brand,marketplace,current_price,original_price,discount_percentage,affiliate_url,main_image,short_description,full_description,status,is_featured
+```
+
+`name`, `category` (or `category_slug`), `marketplace` (or `marketplace_slug`) and `affiliate_url` are required. Category, brand and marketplace must already exist. `status` accepts `published` or `draft`; `is_featured` accepts `true` or `false`. CSV import inserts new rows; it does not update existing products. Duplicate slugs will be rejected by the database.
+
+### Phase 3 notes
+
+All admin writes use the existing Supabase authenticated client and the `admin_manage_all` RLS policy from the initial schema. Make sure the signed-in account has an active `profiles` row with role `admin`. CSV import currently inserts rows in one request; for very large files, split the CSV into smaller batches (for example 100–200 rows) to avoid request limits. Banner and marketplace image/logo fields accept a public URL or a path in the `site-media` bucket.
