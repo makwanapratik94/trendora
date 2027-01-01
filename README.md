@@ -217,3 +217,22 @@ Phase 4 adds four admin areas using the existing Supabase tables and policies:
 - `/admin/settings`: add, update and delete key/value website settings grouped by setting group.
 
 No new SQL migration is required for Phase 4 because the existing initial schema already defines `sales`, `guides`, `contact_messages` and `website_settings`, including admin RLS policies. Contact form submissions should continue to use a validated, rate-limited server-side route handler with a service-role key; never expose that key in browser code.
+
+## Phase 5 — Public storefront
+
+Phase 5 connects the public-facing site to the existing Supabase catalog:
+
+- Homepage reads active banners, featured categories/brands, featured products, deals and guides.
+- Product catalog supports name search, category and brand filters, and newest/price/discount sorting.
+- Dynamic category and brand landing pages.
+- Dynamic buying-guide detail pages with SEO metadata.
+- Product details include category/brand navigation, gallery images, variations, pricing and affiliate disclosure.
+- Sales page only displays published deals within their start/end date window.
+- Sitemap includes published products/guides and active categories/brands.
+- Affiliate click redirect endpoint records clicks in `affiliate_clicks` when the server-only service role key is configured.
+
+### Optional affiliate click analytics environment variable
+
+Add `SUPABASE_SERVICE_ROLE_KEY` to `.env.local` on the server only to enable click inserts. Never prefix this key with `NEXT_PUBLIC_`, never expose it to browser code, and never commit it. Without this key, affiliate redirect still works but click analytics are not written. The endpoint resolves the destination from a published product row; it does not accept arbitrary redirect URLs from the visitor.
+
+No new SQL migration is required; Phase 5 uses the existing `affiliate_clicks`, `products`, `categories`, `brands`, `banners`, `sales`, `guides`, `product_images`, and `product_variations` tables.

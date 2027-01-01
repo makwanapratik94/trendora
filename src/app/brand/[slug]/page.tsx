@@ -1,0 +1,5 @@
+import { notFound } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { getCatalogProducts } from "@/lib/data/public";
+import { ProductCard } from "@/components/product-card";
+export default async function BrandPage({params}:{params:Promise<{slug:string}>}) { const {slug}=await params; const s=await createClient(); const {data:brand}=await s.from("brands").select("id,name,description").eq("slug",slug).eq("is_active",true).maybeSingle(); if(!brand)notFound(); const products=await getCatalogProducts({brand:slug}); return <main className="mx-auto max-w-7xl px-5 py-16 md:px-8"><p className="text-xs font-bold uppercase tracking-widest text-[#6c8474]">Brand collection</p><h1 className="mt-3 text-4xl font-semibold md:text-6xl">{brand.name}</h1>{brand.description&&<p className="mt-4 max-w-2xl text-[#68736d]">{brand.description}</p>}<div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{products.map(p=><ProductCard key={p.id} product={p}/>)}</div>{!products.length&&<p className="mt-8 rounded-2xl bg-white p-8 text-sm text-[#68736d]">No published products for this brand yet.</p>}</main>; }
