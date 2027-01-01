@@ -1,0 +1,11 @@
+import dotenv from "dotenv";
+dotenv.config({ path: ".env.local" });
+import { createClient } from "@supabase/supabase-js";
+for(const key of ["NEXT_PUBLIC_SUPABASE_URL","SUPABASE_SERVICE_ROLE_KEY","ADMIN_EMAIL","ADMIN_PASSWORD"])if(!process.env[key])throw new Error(`Missing ${key}`);
+const admin=createClient(process.env.NEXT_PUBLIC_SUPABASE_URL,process.env.SUPABASE_SERVICE_ROLE_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
+const email=process.env.ADMIN_EMAIL.trim().toLowerCase();
+const {data,error}=await admin.auth.admin.createUser({email,password:process.env.ADMIN_PASSWORD,email_confirm:true,user_metadata:{full_name:"Affilionest Administrator"}});
+if(error)throw error;
+const {error:profileError}=await admin.from("profiles").upsert({id:data.user.id,full_name:"Affilionest Administrator",role:"admin",is_active:true},{onConflict:"id"});
+if(profileError)throw profileError;
+console.log(`Admin account created for ${email}. Remove ADMIN_PASSWORD from your environment after use.`);

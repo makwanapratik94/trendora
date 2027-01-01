@@ -1,0 +1,6 @@
+@import "tailwindcss";
+:root { --ink: #17211c; --muted: #68736d; --paper: #f7f8f5; --line: #e7ebe6; --brand: #173f32; --accent: #d5f36a; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { background: var(--paper); color: var(--ink); font-family: Arial, Helvetica, sans-serif; }
+::selection { background: #d5f36a; color: #173f32; }

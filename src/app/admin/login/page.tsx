@@ -1,0 +1,2 @@
+import Link from "next/link";
+export default function AdminLoginPage(){return <main className="mx-auto flex min-h-[65vh] max-w-lg flex-col justify-center px-5 py-16"><h1 className="text-3xl font-semibold tracking-[-.04em]">Admin sign in</h1><p className="mt-3 text-sm leading-6 text-[#68736d]">The Supabase Auth account is created with the one-time bootstrap script. Connect the login form to Supabase Auth before production use.</p><Link href="/" className="mt-6 text-sm font-semibold underline">Return to storefront</Link></main>}

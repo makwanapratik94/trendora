@@ -1,0 +1,1 @@
+export default function AboutPage(){return <main className="mx-auto max-w-3xl px-5 py-20"><h1 className="text-5xl font-semibold tracking-[-.05em]">About Affilionest</h1><p className="mt-6 text-lg leading-8 text-[#68736d]">Affilionest helps people discover useful products, compare options and explore buying guides across selected marketplaces.</p></main>}

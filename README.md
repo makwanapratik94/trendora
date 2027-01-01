@@ -1,1 +1,140 @@
-# trendora
+# Affilionest — CI4 to Next.js + Supabase migration kit
+
+This is the first implementation package for migrating the supplied CodeIgniter 4 + MySQL project to Next.js + Supabase. It includes a premium storefront starter, protected admin route foundation, PostgreSQL schema, data importer, media uploader, and cutover checklist.
+
+## What is included
+
+- `src/`: Next.js App Router starter (storefront, products listing, admin shell).
+- `supabase/migrations/0001_initial_schema.sql`: PostgreSQL schema preserving the supplied CI4 tables, relationships and indexes, plus admin profiles and click analytics.
+- `scripts/import-mysql.mjs`: imports records from the existing MySQL database into Supabase in dependency order. It deliberately excludes the CI4 `migrations` bookkeeping table and moves admin identity metadata to `legacy_admins` without copying old password hashes.
+- `scripts/migrate-media.mjs`: uploads the CI4 `writable/uploads` folder into the Supabase `site-media` bucket while preserving relative paths.
+- `scripts/bootstrap-admin.mjs`: creates the first Supabase Auth user and assigns the `admin` role using the server-only service key.
+- `supabase/verification.sql`: post-import row counts and identity-sequence reset.
+
+## Important scope note
+
+This is a migration foundation, not a claim that every CI4 screen and workflow has already been ported. The supplied source contains public catalog, guides, sales, contact forms, SEO endpoints, admin CRUD, CSV import, image management and Telegram notifications. These should be implemented and tested module-by-module against the original CI4 behavior before production cutover.
+
+## 1. Requirements
+
+- Node.js 20.9+ (use a currently supported LTS release)
+- A new Supabase project
+- A Vercel account for deployment
+- A temporary reachable MySQL database containing the supplied `affilionest.sql` import
+
+## 2. Create the Next.js app
+
+This folder is already a Next.js starter. Install dependencies:
+
+```bash
+npm install
+cp .env.example .env.local
+npm run dev
+```
+
+## 3. Create Supabase schema
+
+1. Open Supabase Dashboard → SQL Editor.
+2. Run `supabase/migrations/0001_initial_schema.sql`.
+3. Confirm the `site-media` storage bucket exists (the SQL creates it if permissions allow; otherwise create a **public** bucket named `site-media` in Storage).
+4. Run the storage policies section included in the migration.
+
+## 4. Configure environment
+
+Fill `.env.local` with values from Supabase → Project Settings → API and your temporary MySQL source:
+
+```env
+NEXT_PUBLIC_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=YOUR_PUBLISHABLE_OR_ANON_KEY
+SUPABASE_SERVICE_ROLE_KEY=YOUR_SERVICE_ROLE_KEY
+
+MYSQL_HOST=127.0.0.1
+MYSQL_PORT=3306
+MYSQL_DATABASE=affilionest
+MYSQL_USER=your_mysql_user
+MYSQL_PASSWORD=your_mysql_password
+
+ADMIN_EMAIL=you@example.com
+ADMIN_PASSWORD=use-a-new-long-unique-password
+```
+
+Never add `.env.local` to Git. `SUPABASE_SERVICE_ROLE_KEY` and MySQL credentials must only be used by scripts/server code and must never have a `NEXT_PUBLIC_` prefix.
+
+## 5. Import existing data
+
+First import the supplied `affilionest.sql` into a temporary MySQL 8 database (local Docker/Laragon is fine). Then:
+
+```bash
+npm run migrate:data
+```
+
+The importer reads the source database and writes to Supabase. It preserves primary IDs and imports in foreign-key dependency order. It does not import the internal CI4 `migrations` table. Admin rows are copied to `legacy_admins` as metadata only; old password hashes are intentionally not migrated. Create a new Supabase Auth admin account with:
+
+```bash
+npm run admin:create
+```
+
+Use a new password. The script will create the Auth account and its `profiles` row.
+
+## 6. Upload existing media
+
+The supplied archive has uploaded media in `writable/uploads`. Run:
+
+```bash
+npm run migrate:media -- "C:/path/to/old-ci4/writable/uploads"
+```
+
+On Windows PowerShell, quote the path. The script preserves paths such as `products/image.jpg`, `categories/category.jpg`, and `sales/banner.jpg`. Public demo assets in the old `public/assets` directory are not part of `writable/uploads`; copy any assets you still use into the new `public/` folder or upload them separately.
+
+The storefront helper resolves stored relative paths through the public `site-media` bucket.
+
+## 7. Verify the import
+
+Run `supabase/verification.sql` in the Supabase SQL Editor. Compare counts against the old MySQL database:
+
+```sql
+SELECT 'products' AS table_name, COUNT(*) FROM products
+UNION ALL SELECT 'categories', COUNT(*) FROM categories
+UNION ALL SELECT 'brands', COUNT(*) FROM brands
+UNION ALL SELECT 'marketplaces', COUNT(*) FROM marketplaces
+UNION ALL SELECT 'product_images', COUNT(*) FROM product_images
+UNION ALL SELECT 'product_variations', COUNT(*) FROM product_variations;
+```
+
+Also verify representative product details, affiliate URLs, variation rows, category/brand/marketplace relationships, settings, guides, sales and contact messages. Check image URLs before launch.
+
+## 8. Admin security
+
+- Supabase Auth authenticates admins; `profiles.role` authorizes them.
+- RLS is enabled on application tables. Public visitors can read published catalog/content only; authenticated admins can manage data.
+- Do not expose the service role key in browser code.
+- The old CI4 password hashes are not reused. Rotate any bot/API credentials that appeared in the SQL export; do not move those credentials into public settings.
+- Review contact-message personal data and retention before production import.
+
+## 9. Deploy to Vercel
+
+1. Push this folder to a **private** GitHub repository.
+2. Import the repository in Vercel.
+3. Add the same runtime environment variables (omit MYSQL_* after migration; keep only variables the live app needs).
+4. Deploy and test the preview URL.
+5. Add the purchased `.com` domain in Vercel → Project → Settings → Domains.
+6. Add the exact DNS records Vercel shows at your registrar; wait for verification and HTTPS.
+7. Keep CI4 live until all pages, admin actions, imports, media and SEO endpoints pass acceptance testing. Then switch DNS and retain a rollback plan.
+
+## 10. Migration coverage checklist
+
+- [ ] Homepage banners and featured products
+- [ ] Product listing, filtering, sorting and pagination
+- [ ] Product details and variants
+- [ ] Categories and brand pages
+- [ ] Marketplace/country/currency display
+- [ ] Sales and buying guides
+- [ ] Contact form + spam protection + notification provider
+- [ ] Admin login, role checks and password reset
+- [ ] Product/category/brand/marketplace/banner/sale/guide CRUD
+- [ ] CSV import with validation and duplicate affiliate URL checks
+- [ ] Image upload/delete and storage policies
+- [ ] SEO metadata, canonical URLs, sitemap, robots.txt and ads.txt
+- [ ] Affiliate disclosure and legal pages
+- [ ] Click analytics (new feature; clicks are not confirmed sales)
+- [ ] Backup, monitoring, rate limits and rollback test

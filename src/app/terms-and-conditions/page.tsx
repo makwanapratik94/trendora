@@ -1,0 +1,1 @@
+export default function TermsPage(){return <main className="mx-auto max-w-3xl px-5 py-20"><h1 className="text-4xl font-semibold">Terms & conditions</h1><p className="mt-6 leading-8 text-[#68736d]">Add reviewed terms covering informational content, third-party retailer links, product availability, intellectual property and liability before production launch.</p></main>}
