@@ -206,3 +206,14 @@ name,slug,sku,category,brand,marketplace,current_price,original_price,discount_p
 ### Phase 3 notes
 
 All admin writes use the existing Supabase authenticated client and the `admin_manage_all` RLS policy from the initial schema. Make sure the signed-in account has an active `profiles` row with role `admin`. CSV import currently inserts rows in one request; for very large files, split the CSV into smaller batches (for example 100–200 rows) to avoid request limits. Banner and marketplace image/logo fields accept a public URL or a path in the `site-media` bucket.
+
+## Phase 4 admin modules
+
+Phase 4 adds four admin areas using the existing Supabase tables and policies:
+
+- `/admin/sales`: create, edit, publish/draft and delete marketplace sales/deals, with date range, badge, discount label, banner image, affiliate URL, SEO fields and featured flag.
+- `/admin/guides`: create, edit, publish/draft and delete guides/articles, with category, author, excerpt, content, cover image, reading time and SEO fields.
+- `/admin/contacts`: view contact enquiries and toggle their status between `new` and `read`. The current schema intentionally grants admins read/update only; no delete control is provided.
+- `/admin/settings`: add, update and delete key/value website settings grouped by setting group.
+
+No new SQL migration is required for Phase 4 because the existing initial schema already defines `sales`, `guides`, `contact_messages` and `website_settings`, including admin RLS policies. Contact form submissions should continue to use a validated, rate-limited server-side route handler with a service-role key; never expose that key in browser code.
